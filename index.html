@@ -10,7 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');</script>
+<script>
+document.documentElement.classList.add('js');
+/* If the main script never runs, un-hide everything it would have revealed. */
+window.__rvTimer = setTimeout(function(){
+  if (!window.__rvReady) document.documentElement.classList.add('rv-fallback');
+}, 2500);
+</script>
 <style>
 :root{
   --bg:#0A0B0D;
@@ -151,9 +157,59 @@ h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.025em;line-h
 .sec-head .rule{flex:1;height:1px;background:var(--line);min-width:24px}
 .sec-sub{color:var(--muted);max-width:640px;margin-top:-26px;margin-bottom:44px}
 
-/* reveal */
-html.js .reveal{transform:translateY(16px);transition:transform .6s ease}
-html.js .reveal.shown{transform:none}
+/* ---------- scroll reveal: elements appear one by one ----------
+   JS tags each element .rv and sets --rv-delay for its place in the
+   stagger; IntersectionObserver adds .shown as it scrolls into view.
+   Hero/header/status are pre-hidden here so they never flash before
+   the script runs; .rv-fallback (JS failed), reduced-motion and
+   print rules below force everything visible again. */
+html.js .reveal,
+html.js .rv,
+html.js header,
+html.js .hero .eyebrow,
+html.js .hero h1,
+html.js .hero .role,
+html.js .hero .intro,
+html.js .hero-ctas,
+html.js .hero-photo,
+html.js .status-strip,
+html.js .status-cell{
+  opacity:0;
+  transform:translateY(var(--rv-y,22px));
+  filter:blur(var(--rv-blur,0px));
+  transition:opacity var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1),
+             transform var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1),
+             filter var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1);
+  transition-delay:var(--rv-delay,0ms);
+}
+html.js .reveal{--rv-dur:.75s;--rv-blur:5px;--rv-y:26px}
+html.js header{--rv-y:-16px;--rv-dur:.6s}
+html.js .hero h1,html.js .hero-photo,html.js .diagram,html.js .sim,
+html.js .skill-group,html.js .player,html.js .proof-num{--rv-blur:5px}
+html.js .chip,html.js .skill-group li,html.js .node,
+html.js .contact-ctas .btn{--rv-y:14px;--rv-dur:.55s}
+html.js .wire{--rv-y:0px}
+html.js .rv.rv-rule{transform:scaleX(0);transform-origin:left center;--rv-y:0px}
+/* Containers that hold controls rise and unblur without fading, so a
+   link or button is never sitting at opacity 0 waiting for its reveal;
+   the text inside them still fades in one by one. */
+html.js .project,html.js .proj-links,html.js .sim,html.js .sim-controls,
+html.js .player,html.js .player-top>*,html.js .contact .reveal,
+html.js .contact-ctas .btn,html.js .footer-in>*{opacity:1}
+html.js .reveal.shown,
+html.js .rv.shown{opacity:1;transform:none;filter:blur(0)}
+html.js .rv.rv-rule.shown{transform:scaleX(1)}
+/* once revealed, hand the element its normal hover transitions back */
+html.js .shown.rv-done{filter:none;transition-delay:0ms;
+  transition:opacity .3s ease,transform .3s ease,border-color .25s ease,
+             background-color .25s ease,color .25s ease,box-shadow .25s ease}
+html.rv-fallback .reveal,html.rv-fallback .rv,html.rv-fallback header,
+html.rv-fallback .hero .eyebrow,html.rv-fallback .hero h1,
+html.rv-fallback .hero .role,html.rv-fallback .hero .intro,
+html.rv-fallback .hero-ctas,html.rv-fallback .hero-photo,
+html.rv-fallback .status-strip,html.rv-fallback .status-cell{
+  opacity:1 !important;transform:none !important;
+  filter:none !important;transition:none !important}
 
 /* ---------- projects ---------- */
 .project{border:1px solid var(--line);border-radius:18px;background:var(--panel);
@@ -390,7 +446,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;
     transition-duration:.001s !important}
-  html.js .reveal{transform:none}
+  html.js .reveal,html.js .rv,html.js header,
+  html.js .hero .eyebrow,html.js .hero h1,html.js .hero .role,
+  html.js .hero .intro,html.js .hero-ctas,html.js .hero-photo,
+  html.js .status-strip,html.js .status-cell{
+    opacity:1;transform:none;filter:none}
   .wire i{display:none}
   .pulse{animation:none}
 }
@@ -404,7 +464,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);
   .hero{padding-top:24px}
   .hero::before,.diagram::before{display:none}
   .section,.contact{padding-top:36px}
-  html.js .reveal{transform:none}
+  html.js .reveal,html.js .rv,html.js header,
+  html.js .hero .eyebrow,html.js .hero h1,html.js .hero .role,
+  html.js .hero .intro,html.js .hero-ctas,html.js .hero-photo,
+  html.js .status-strip,html.js .status-cell{
+    opacity:1;transform:none;filter:none}
   .project,.diagram,.sim,.hero-photo{break-inside:avoid}
   .hero-photo img{filter:none}
   a{text-decoration:none}
@@ -915,17 +979,107 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     }
   });
 
-  /* ---------- reveal + diagram flow only in view ---------- */
-  var revealEls = document.querySelectorAll(".reveal");
+  /* ---------- scroll reveal: every element appears one by one ----------
+     Each element is tagged .rv with a --rv-delay for its place in its
+     group's stagger; IntersectionObserver adds .shown the first time
+     it scrolls into view, so sections cascade in element by element.
+     Elements already on screen at load (hero, header, status strip)
+     run the same stagger immediately. */
+  window.__rvReady = true;
   var projects = document.querySelectorAll(".project");
+  function qsa(sel, root){
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+  function tag(els, base, step, cap){
+    els.forEach(function(el, i){
+      el.classList.add("rv");
+      var d = Math.min(base + i * step, cap == null ? 900 : cap);
+      el.style.setProperty("--rv-delay", d + "ms");
+    });
+  }
+  function tagKids(parentSel, base, step, cap){
+    qsa(parentSel).forEach(function(p){
+      tag(Array.prototype.slice.call(p.children), base, step, cap);
+    });
+  }
+  function tagIn(parentSel, childSel, base, step, cap){
+    qsa(parentSel).forEach(function(p){ tag(qsa(childSel, p), base, step, cap); });
+  }
+
+  if (!reduced){
+    /* hero, in reading order; photo and status strip join the sequence */
+    tag(qsa("header"), 0, 0);
+    tagKids(".hero-main", 0, 85); /* eyebrow, name, role, intro, CTAs */
+    tag(qsa(".hero-photo"), 300, 0);
+    var strip = document.querySelector(".status-strip");
+    var stripBase = (strip && strip.getBoundingClientRect().top < window.innerHeight) ? 400 : 0;
+    tag(qsa(".status-strip"), stripBase, 0);
+    tag(qsa(".status-cell"), stripBase + 80, 65);
+
+    /* section heads: index, title, then the rule draws across */
+    tagKids(".sec-head", 0, 90);
+    qsa(".sec-head .rule").forEach(function(el){ el.classList.add("rv-rule"); });
+    qsa(".sec-sub, .about-side").forEach(function(el){
+      el.style.setProperty("--rv-delay", "150ms");
+    });
+
+    /* projects: head, facts, diagram nodes/wires, simulation, chips */
+    tagKids(".proj-head", 0, 80);
+    tagIn(".proj-title", ":scope > *", 90, 90);
+    tag(qsa(".mini-card > div > .proj-links"), 260, 0);
+    tagIn(".facts", ":scope > div", 60, 100);
+    tag(qsa(".diagram"), 120, 0);
+    tagIn(".diagram .flow", ".node", 280, 140);
+    tagIn(".diagram .flow", ".wire", 350, 140);
+    tag(qsa(".sim"), 100, 0);
+    tag(qsa(".sim-head"), 220, 0);
+    tag(qsa(".sim-hint"), 300, 0);
+    tag(qsa(".sim-controls"), 380, 0);
+    tag(qsa(".bill-list"), 460, 0);
+    tag(qsa(".stack"), 0, 0);
+    tagIn(".stack", ".chip", 60, 45, 420);
+    tag(qsa(".player"), 180, 0);
+    tagKids(".player-top", 320, 90);
+    tag(qsa(".player-note"), 520, 0);
+
+    /* skills, proof, about, contact, footer */
+    tag(qsa(".skill-group"), 0, 90);
+    tagIn(".skill-group", "h3", 120, 0);
+    tagIn(".skill-group", "li", 190, 55, 520);
+    tag(qsa(".proof-num"), 0, 0);
+    tagIn(".proof-row", ":scope > div", 140, 0);
+    tagIn(".about-text", "p", 60, 110);
+    tagKids(".about-side .edu-row", 90, 110);
+    tag(qsa("#contact-h"), 0, 0);
+    tag(qsa(".contact-sub"), 120, 0);
+    tagIn(".contact-ctas", ".btn", 240, 80);
+    tagKids(".footer-in", 0, 100);
+  }
+
+  var revealEls = qsa(".reveal, .rv");
+  function markShown(el){
+    el.classList.add("shown");
+    function done(){ el.classList.add("rv-done"); }
+    el.addEventListener("transitionend", function handler(e){
+      if (e.propertyName === "opacity" || e.propertyName === "transform"){
+        el.removeEventListener("transitionend", handler);
+        done();
+      }
+    });
+    setTimeout(done, 2000); /* in case transitionend never fires */
+  }
   if ("IntersectionObserver" in window && !reduced){
     var revealIO = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        if (en.isIntersecting){ en.target.classList.add("shown"); revealIO.unobserve(en.target); }
+        if (en.isIntersecting){
+          markShown(en.target);
+          revealIO.unobserve(en.target); /* reveal once, stay visible */
+        }
       });
-    }, {threshold: 0.1, rootMargin: "0px 0px -40px 0px"});
+    }, {threshold: 0, rootMargin: "0px 0px -6% 0px"});
     revealEls.forEach(function(el){ revealIO.observe(el); });
 
+    /* diagram flow dots only animate while their project is in view */
     var flowIO = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         en.target.classList.toggle("inview", en.isIntersecting);
@@ -933,7 +1087,8 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     }, {threshold: 0.15});
     projects.forEach(function(el){ flowIO.observe(el); });
   } else {
-    revealEls.forEach(function(el){ el.classList.add("shown"); });
+    /* reduced motion or no IntersectionObserver: show everything now */
+    revealEls.forEach(function(el){ el.classList.add("shown", "rv-done"); });
   }
 
   /* ---------- TradeLedger offline-sync simulation ---------- */
