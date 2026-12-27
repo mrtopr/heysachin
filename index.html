@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sachin Kumar — Full-Stack Developer</title>
-<meta name="description" content="Sachin Kumar, B.Tech Computer Engineering student at IIIT Bhubaneswar (2024–2028) and full-stack developer seeking software engineering internships. Builder of TradeLedger, SentinelLink and EduArchive.">
+<meta name="description" content="Sachin Kumar, B.Tech Computer Engineering student at IIIT Bhubaneswar (2024–2028) and full-stack developer seeking software engineering internships for Summer 2027. Builder of TradeLedger, SentinelLink and EduArchive.">
 <meta name="theme-color" content="#0A0B0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A0B0D'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='%23F2F3F5' text-anchor='middle'%3ESK%3C/text%3E%3Crect x='12' y='51' width='40' height='3' fill='%233DF5B0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -650,7 +650,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     <p class="eyebrow">IIIT BHUBANESWAR · B.TECH COMPUTER ENGINEERING · 2024–2028</p>
     <h1>Sachin Kumar</h1>
     <p class="role">Full-Stack Developer<span class="dot">.</span></p>
-    <p class="intro">I build production web systems end to end — <strong>offline-first billing</strong> for dealerships, <strong>real-time emergency coordination</strong>, and tools students actually use. Currently seeking <strong>software engineering internships</strong>.</p>
+    <p class="intro">I build production web systems end to end — <strong>offline-first billing</strong> for dealerships, <strong>real-time emergency coordination</strong>, and tools students actually use. Currently seeking <strong>software engineering internships for Summer 2027</strong>.</p>
     <div class="hero-ctas">
       <a class="btn btn-solid" href="#projects">View Projects</a>
       <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
@@ -673,7 +673,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     <div class="status-strip" role="list" aria-label="Current status">
       <div class="status-cell" role="listitem">
         <p class="k">STATUS</p>
-        <p class="v"><span class="pulse" aria-hidden="true"></span>Open to SDE internships</p>
+        <p class="v"><span class="pulse" aria-hidden="true"></span>Open to SDE internships — Summer 2027</p>
       </div>
       <div class="status-cell" role="listitem">
         <p class="k">SHIPPED</p>
@@ -699,7 +699,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
       <h2 id="projects-h">Projects</h2>
       <span class="rule" aria-hidden="true"></span>
     </div>
-    <p class="sec-sub reveal">Each project below is drawn the way it actually runs — follow the data through the system. Code for every project is on GitHub.</p>
+    <p class="sec-sub reveal">Each system drawn the way it actually runs — follow the data through it. Live app and code links on every card.</p>
 
     <!-- TradeLedger -->
     <article class="project reveal" id="tradeledger">
@@ -715,6 +715,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
           <a class="btn btn-sm" href="https://github.com/mrtopr/TradeLedger" target="_blank" rel="noopener">Code ↗</a>
         </div>
       </div>
+
 
       <div class="proj-body">
         <dl class="facts">
@@ -795,6 +796,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
         </div>
       </div>
 
+
       <div class="proj-body">
         <dl class="facts">
           <div>
@@ -843,9 +845,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);
         </div>
         <span class="tag">CO-DEVELOPED</span>
         <div class="proj-links">
+          <a class="btn btn-sm" href="https://eduarchive.vercel.app/" target="_blank" rel="noopener">Live app ↗</a>
           <a class="btn btn-sm" href="https://github.com/mrtopr/EduArchive" target="_blank" rel="noopener">Code ↗</a>
         </div>
       </div>
+
 
       <div class="proj-body">
         <dl class="facts">
@@ -859,27 +863,27 @@ footer{margin-top:110px;border-top:1px solid var(--line);
           </div>
           <div>
             <dt>Key engineering decision</dt>
-            <dd>Keep the stack deliberately light — static frontend, files served from <strong>Cloudinary's CDN</strong> — so the archive stays fast and free to host on Vercel no matter how many students hit it before exams.</dd>
+            <dd>A <strong>role-based contribution pipeline</strong>: students browse, contributors upload notes and PYQs, and admins approve before anything goes live — enforced with <strong>JWT auth</strong> (student / contributor / admin) in the Express API. PDFs live on <strong>Cloudinary's CDN</strong>; metadata sits in PostgreSQL, indexed by branch, year and semester for fast search.</dd>
           </div>
         </dl>
 
-        <div class="diagram" role="img" aria-label="System diagram: a student searches by branch and semester, and the PDF is delivered from the Cloudinary CDN.">
+        <div class="diagram" role="img" aria-label="System diagram: the React frontend talks to an Express REST API with JWT role-based access; metadata is stored in PostgreSQL and PDFs are delivered from the Cloudinary CDN.">
           <p class="diagram-label"><span>SYSTEM DIAGRAM</span><span>300+ STUDENTS</span></p>
           <div class="flow" aria-hidden="true">
-            <div class="node"><p class="n-name">Student</p><p class="n-sub">exam-week traffic</p></div>
+            <div class="node"><p class="n-name">React App</p><p class="n-sub">Vite · Google OAuth</p></div>
             <div class="wire"><i></i></div>
-            <div class="node"><p class="n-name">Search</p><p class="n-sub">branch · semester</p></div>
+            <div class="node hot"><p class="n-name">Express API</p><p class="n-sub">REST · JWT roles</p></div>
             <div class="wire"><i></i></div>
-            <div class="node hot"><p class="n-name">CDN</p><p class="n-sub">Cloudinary · 1GB+ PDFs</p></div>
+            <div class="node"><p class="n-name">PostgreSQL</p><p class="n-sub">users · notes · PYQs</p></div>
             <div class="wire"><i></i></div>
-            <div class="node"><p class="n-name">PDF</p><p class="n-sub">notes · papers</p></div>
+            <div class="node"><p class="n-name">Cloudinary</p><p class="n-sub">PDF upload · CDN delivery</p></div>
           </div>
-          <p class="diagram-note">No server to babysit — <strong>the CDN absorbs the load</strong> when everyone revises at once.</p>
+          <p class="diagram-note">Contributor uploads queue for <strong>admin approval</strong> — nothing reaches students unreviewed.</p>
         </div>
       </div>
 
       <div class="stack" aria-label="EduArchive tech stack">
-        <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Cloudinary</span><span class="chip">Vercel</span>
+        <span class="chip">React</span><span class="chip">Vite</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">JWT</span><span class="chip">Cloudinary</span>
       </div>
     </article>
 
@@ -914,6 +918,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);
           <p class="player-note">A tiny browser-generated loop to show the player's feel — the full app is live above.</p>
         </div>
       </div>
+
     </article>
   </div>
 </section>
@@ -1061,8 +1066,8 @@ footer{margin-top:110px;border-top:1px solid var(--line);
       <span class="rule" aria-hidden="true"></span>
     </div>
     <div class="reveal">
-      <h2 id="contact-h">Open to SDE internships<span class="mint">.</span></h2>
-      <p class="contact-sub">If you're hiring interns who ship — or you just want to talk systems — my inbox is open.</p>
+      <h2 id="contact-h">Open to SDE internships — Summer 2027<span class="mint">.</span></h2>
+      <p class="contact-sub">If you're hiring Summer 2027 interns who ship — or you just want to talk systems — my inbox is open.</p>
       <div class="contact-ctas">
         <a class="btn btn-solid" href="mailto:isachinkr02@gmail.com?subject=SDE%20Internship%20—%20Sachin%20Kumar">isachinkr02@gmail.com</a>
         <button class="btn" id="copyEmail" type="button">Copy email</button>
