@@ -38,12 +38,12 @@ window.__rvTimer = setTimeout(function(){
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
 body{
   background:var(--bg);color:var(--ink);
   font-family:var(--font-body);font-size:16.5px;line-height:1.65;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  overflow-x:hidden;
+  overflow-x:clip;
 }
 ::selection{background:var(--mint);color:var(--mint-ink)}
 a{color:inherit}
@@ -157,12 +157,17 @@ h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.025em;line-h
 .sec-head .rule{flex:1;height:1px;background:var(--line);min-width:24px}
 .sec-sub{color:var(--muted);max-width:640px;margin-top:-26px;margin-bottom:44px}
 
-/* ---------- scroll reveal: elements appear one by one ----------
-   JS tags each element .rv and sets --rv-delay for its place in the
+/* ---------- scroll reveal: lazy-load style, varied per element ----------
+   JS tags each element .rv with a --rv-delay for its place in the
    stagger; IntersectionObserver adds .shown as it scrolls into view.
-   Hero/header/status are pre-hidden here so they never flash before
-   the script runs; .rv-fallback (JS failed), reduced-motion and
-   print rules below force everything visible again. */
+   Each element type enters differently: headings slide up from behind
+   a word mask, project cards tilt in with a mint border sweep, the
+   photo blur-up wipes, chips/nodes pop with spring overshoot, wires
+   and rules draw, labels slide in from the left, buttons alternate
+   sides, proof numbers count up (JS). Hero/header/status are
+   pre-hidden here so they never flash before the script runs;
+   .rv-fallback (JS failed), reduced-motion and print rules force
+   everything visible again. */
 html.js .reveal,
 html.js .rv,
 html.js header,
@@ -175,32 +180,138 @@ html.js .hero-photo,
 html.js .status-strip,
 html.js .status-cell{
   opacity:0;
-  transform:translateY(var(--rv-y,22px));
-  filter:blur(var(--rv-blur,0px));
-  transition:opacity var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1),
-             transform var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1),
-             filter var(--rv-dur,.65s) cubic-bezier(.22,.61,.36,1);
+  transform:translateY(var(--rv-y,26px));
+  filter:blur(var(--rv-blur,6px));
+  clip-path:inset(0 0 16% 0);
+  transition:opacity var(--rv-dur,.7s) cubic-bezier(.22,1,.36,1),
+             transform var(--rv-dur,.7s) cubic-bezier(.22,1,.36,1),
+             filter var(--rv-dur,.7s) cubic-bezier(.22,1,.36,1),
+             clip-path var(--rv-dur,.7s) cubic-bezier(.22,1,.36,1),
+             letter-spacing var(--rv-dur,.7s) cubic-bezier(.22,1,.36,1);
   transition-delay:var(--rv-delay,0ms);
 }
-html.js .reveal{--rv-dur:.75s;--rv-blur:5px;--rv-y:26px}
-html.js header{--rv-y:-16px;--rv-dur:.6s}
-html.js .hero h1,html.js .hero-photo,html.js .diagram,html.js .sim,
-html.js .skill-group,html.js .player,html.js .proof-num{--rv-blur:5px}
-html.js .chip,html.js .skill-group li,html.js .node,
-html.js .contact-ctas .btn{--rv-y:14px;--rv-dur:.55s}
-html.js .wire{--rv-y:0px}
-html.js .rv.rv-rule{transform:scaleX(0);transform-origin:left center;--rv-y:0px}
-/* Containers that hold controls rise and unblur without fading, so a
-   link or button is never sitting at opacity 0 waiting for its reveal;
-   the text inside them still fades in one by one. */
-html.js .project,html.js .proj-links,html.js .sim,html.js .sim-controls,
-html.js .player,html.js .player-top>*,html.js .contact .reveal,
-html.js .contact-ctas .btn,html.js .footer-in>*{opacity:1}
+html.js header{--rv-y:-22px;--rv-dur:.65s;--rv-blur:4px;clip-path:none}
 html.js .reveal.shown,
-html.js .rv.shown{opacity:1;transform:none;filter:blur(0)}
+html.js .rv.shown{opacity:1;transform:none;filter:blur(0);clip-path:inset(-60px)}
+
+/* containers that only group staggered children don't animate themselves */
+html.js .sec-head.reveal,html.js .skills-grid.reveal,html.js .proof-row.reveal,
+html.js .about-text.reveal,html.js .contact .reveal,html.js .hero-ctas.rv,
+html.js .proj-links.rv,html.js .status-strip.rv,html.js .stack.rv{
+  opacity:1;transform:none;filter:none;clip-path:none}
+html.js .sim-controls.rv,html.js .player-top>*.rv{opacity:1}
+
+/* headings: masked word-by-word line reveal */
+html.js .rv-head{opacity:1;transform:none;filter:none;clip-path:none}
+.w-mask{display:inline-block;overflow:hidden;vertical-align:bottom;
+  padding-bottom:.15em;margin-bottom:-.15em}
+.w-in{display:inline-block;transform:translateY(120%) rotate(4deg);
+  transform-origin:left top;
+  transition:transform .9s cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--rv-delay,0ms) + var(--wd,0ms))}
+.rv-head.shown .w-in{transform:none}
+
+/* mono labels slide in from the left, tracking settles */
+html.js .eyebrow.rv,html.js .sec-index.rv,html.js .edu-label.rv,
+html.js .diagram-label.rv,html.js .proj-num.rv{
+  transform:translateX(-34px);letter-spacing:.25em;clip-path:none;--rv-blur:2px}
+html.js .eyebrow.rv.shown,html.js .sec-index.rv.shown,html.js .edu-label.rv.shown,
+html.js .diagram-label.rv.shown,html.js .proj-num.rv.shown{letter-spacing:.14em}
+html.js .proj-num.rv.shown{letter-spacing:normal}
+
+/* project cards: tilt-in with a mint border sweep */
+html.js .project.reveal{opacity:1;transform:perspective(1300px) rotateX(8deg)
+  translateY(70px) scale(.955);transform-origin:center top;--rv-blur:3px;
+  --rv-dur:.95s;clip-path:none}
+html.js .project{position:relative}
+html.js .project::before{content:"";position:absolute;inset:-1px;z-index:3;
+  border:1px solid var(--mint);border-radius:19px;pointer-events:none;opacity:0}
+html.js .project.shown::before{animation:border-sweep 1.25s cubic-bezier(.22,1,.36,1) .18s both}
+@keyframes border-sweep{
+  0%{opacity:1;clip-path:inset(0 100% 100% 0)}
+  55%{opacity:1;clip-path:inset(0 0 0 0)}
+  100%{opacity:0;clip-path:inset(0 0 0 0)}}
+
+/* diagrams wipe in from the left, sim/player from the right */
+html.js .diagram.rv{opacity:1;transform:translateX(-36px) scale(.98);
+  clip-path:inset(0 100% 0 0);--rv-dur:.85s}
+html.js .sim.rv,html.js .player.rv{opacity:1;transform:translateX(44px) rotate(.6deg);
+  clip-path:inset(0 0 0 100%);--rv-dur:.85s}
+html.js .diagram.rv.shown,html.js .sim.rv.shown,html.js .player.rv.shown{
+  clip-path:inset(-60px)}
+
+/* nodes pop in sequence; wires draw between them */
+html.js .node.rv{transform:translateY(20px) scale(.6) rotate(-3deg);clip-path:none;
+  --rv-blur:2px;--rv-dur:.65s;
+  transition-timing-function:cubic-bezier(.34,1.8,.64,1)}
+html.js .wire.rv{transform:scaleX(0);transform-origin:left center;opacity:1;
+  filter:none;clip-path:none;--rv-dur:.5s}
+html.js .wire.rv.shown{transform:scaleX(1)}
+
+/* photo: clip wipe + blur-up scale settle, like a lazy-loaded image */
+html.js .hero-photo.rv{opacity:1;transform:none;filter:none;
+  clip-path:inset(0 0 100% 0);--rv-dur:1s}
+html.js .hero-photo.rv.shown{clip-path:inset(-60px)}
+html.js .hero-photo img{transform:scale(1.22);filter:blur(20px) grayscale(.85);
+  transition:filter 1.15s cubic-bezier(.22,1,.36,1),transform 1.3s cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--rv-delay,0ms) + 60ms)}
+html.js .hero-photo.shown img{transform:scale(1);
+  filter:blur(0) grayscale(.85) contrast(1.05) brightness(.97)}
+html.js .hero-photo.rv-done img{transition:filter .4s ease;transition-delay:0ms}
+html.js .hero-photo figcaption{opacity:0;transform:translateY(10px);
+  transition:opacity .6s ease,transform .6s ease;
+  transition-delay:calc(var(--rv-delay,0ms) + 620ms)}
+html.js .hero-photo.shown figcaption{opacity:1;transform:none}
+
+/* status cells flip down one by one */
+html.js .status-cell.rv{transform:perspective(720px) rotateX(-82deg) translateY(8px);
+  transform-origin:center top;clip-path:none;--rv-dur:.75s}
+html.js .status-cell.rv.shown{transform:none}
+
+/* chips and skill items: spring pop / slide stagger */
+html.js .chip.rv{transform:translateY(16px) scale(.55) rotate(-4deg);clip-path:none;
+  --rv-blur:0px;--rv-dur:.6s;
+  transition-timing-function:cubic-bezier(.34,1.9,.64,1)}
+html.js .skill-group.rv{transform:translateY(46px) scale(.96);--rv-dur:.8s}
+html.js .skill-group li.rv{transform:translateX(-22px);clip-path:inset(0 100% 0 0);
+  --rv-blur:2px;--rv-dur:.55s}
+html.js .skill-group li.rv.shown{clip-path:inset(-20px)}
+
+/* facts and body copy wipe up from behind a clip */
+html.js .facts>div.rv,html.js .about-text p.rv,html.js .sec-sub.rv,
+html.js .intro.rv,html.js .contact-sub.rv,html.js .sim-hint.rv{
+  transform:translateY(30px);clip-path:inset(0 0 100% 0);--rv-dur:.8s}
+html.js .facts>div.rv.shown,html.js .about-text p.rv.shown,html.js .sec-sub.rv.shown,
+html.js .intro.rv.shown,html.js .contact-sub.rv.shown,html.js .sim-hint.rv.shown{
+  clip-path:inset(-30px)}
+
+/* proof numbers pop, then count up (JS) */
+html.js .proof-num.rv{transform:translateY(26px) scale(.78);transform-origin:left bottom;
+  clip-path:none;--rv-blur:8px;--rv-dur:.8s;
+  transition-timing-function:cubic-bezier(.34,1.6,.64,1)}
+
+/* section rules draw across with a mint head */
+html.js .rv.rv-rule{transform:scaleX(0);transform-origin:left center;opacity:1;
+  filter:none;clip-path:none;--rv-dur:1.05s;
+  background:linear-gradient(90deg,var(--mint),var(--line) 55%)}
 html.js .rv.rv-rule.shown{transform:scaleX(1)}
+
+/* buttons slide in from alternating sides */
+html.js .btn.rv{opacity:1}
+html.js .btn.rv-from-l{transform:translateX(-52px) rotate(-1.5deg);clip-path:none;--rv-dur:.75s}
+html.js .btn.rv-from-r{transform:translateX(52px) rotate(1.5deg);clip-path:none;--rv-dur:.75s}
+html.js .hero-links.rv{opacity:1;transform:translateX(40px);clip-path:none}
+html.js .tag.rv{transform:translateY(-18px) scale(.7);clip-path:none;--rv-dur:.6s;
+  transition-timing-function:cubic-bezier(.34,1.9,.64,1)}
+html.js .about-side.rv{transform:translateX(48px) rotate(1deg);--rv-dur:.85s}
+html.js .footer-in>*.rv{--rv-y:16px;--rv-dur:.6s}
+
+/* final state wins over every per-type entrance pose above */
+html.js .reveal.shown,html.js .rv.shown{opacity:1;transform:none;
+  filter:blur(0);clip-path:inset(-60px)}
+
 /* once revealed, hand the element its normal hover transitions back */
-html.js .shown.rv-done{filter:none;transition-delay:0ms;
+html.js .shown.rv-done{filter:none;clip-path:none;transition-delay:0ms;
   transition:opacity .3s ease,transform .3s ease,border-color .25s ease,
              background-color .25s ease,color .25s ease,box-shadow .25s ease}
 html.rv-fallback .reveal,html.rv-fallback .rv,html.rv-fallback header,
@@ -209,7 +320,11 @@ html.rv-fallback .hero .role,html.rv-fallback .hero .intro,
 html.rv-fallback .hero-ctas,html.rv-fallback .hero-photo,
 html.rv-fallback .status-strip,html.rv-fallback .status-cell{
   opacity:1 !important;transform:none !important;
-  filter:none !important;transition:none !important}
+  filter:none !important;clip-path:none !important;transition:none !important}
+html.rv-fallback .w-in,html.rv-fallback .hero-photo img,
+html.rv-fallback .hero-photo figcaption{
+  opacity:1 !important;transform:none !important;filter:none !important}
+html.rv-fallback .project::before{display:none}
 
 /* ---------- projects ---------- */
 .project{border:1px solid var(--line);border-radius:18px;background:var(--panel);
@@ -407,6 +522,16 @@ footer{margin-top:110px;border-top:1px solid var(--line);
   .hero-photo{width:min(340px,100%)}
 }
 @media (max-width:820px){
+  /* wide panels wipe in vertically on phones so nothing pokes sideways */
+  html.js .sim.rv:not(.shown),html.js .player.rv:not(.shown),
+  html.js .diagram.rv:not(.shown),html.js .about-side.rv:not(.shown){
+    transform:translateY(44px)}
+  html.js .btn.rv-from-l:not(.shown){transform:translateX(-26px) rotate(-1.5deg)}
+  html.js .btn.rv-from-r:not(.shown){transform:translateX(26px) rotate(1.5deg)}
+  html.js .hero-links.rv:not(.shown){transform:translateY(22px)}
+  /* tall phone cards: gentler tilt so perspective can't widen them */
+  html.js .project.reveal:not(.shown){
+    transform:perspective(1400px) rotateX(2deg) translateY(56px) scale(.96)}
   nav.main,.header-cta{display:none}
   .menu-btn{display:flex}
   .hero{padding-top:128px}
@@ -426,6 +551,8 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     border-left:4px solid transparent;border-right:4px solid transparent;
     border-top:6px solid var(--faint);border-bottom:none}
   .wire i{top:0;left:50%;transform:translate(-50%,-50%)}
+  html.js .wire.rv{transform:scaleY(0);transform-origin:center top}
+  html.js .wire.rv.shown{transform:scaleY(1)}
   .project.inview .wire i{animation-name:flowdot-v}
   .skills-grid{grid-template-columns:1fr}
   .hero-links{margin-left:0}
@@ -450,7 +577,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);
   html.js .hero .eyebrow,html.js .hero h1,html.js .hero .role,
   html.js .hero .intro,html.js .hero-ctas,html.js .hero-photo,
   html.js .status-strip,html.js .status-cell{
-    opacity:1;transform:none;filter:none}
+    opacity:1;transform:none;filter:none;clip-path:none}
+  .w-in,html.js .hero-photo img,html.js .hero-photo figcaption{
+    opacity:1;transform:none}
+  html.js .hero-photo img{filter:grayscale(.85) contrast(1.05) brightness(.97)}
+  html.js .project::before{display:none}
   .wire i{display:none}
   .pulse{animation:none}
 }
@@ -468,7 +599,11 @@ footer{margin-top:110px;border-top:1px solid var(--line);
   html.js .hero .eyebrow,html.js .hero h1,html.js .hero .role,
   html.js .hero .intro,html.js .hero-ctas,html.js .hero-photo,
   html.js .status-strip,html.js .status-cell{
-    opacity:1;transform:none;filter:none}
+    opacity:1;transform:none;filter:none;clip-path:none}
+  .w-mask{overflow:visible}
+  .w-in,html.js .hero-photo img,html.js .hero-photo figcaption{
+    opacity:1;transform:none}
+  html.js .project::before{display:none}
   .project,.diagram,.sim,.hero-photo{break-inside:avoid}
   .hero-photo img{filter:none}
   a{text-decoration:none}
@@ -1025,10 +1160,13 @@ footer{margin-top:110px;border-top:1px solid var(--line);
 
     /* projects: head, facts, diagram nodes/wires, simulation, chips */
     tagKids(".proj-head", 0, 80);
+    tagIn(".proj-links", ".btn", 260, 100);
+    tagKids(".hero-ctas", 340, 95);
     tagIn(".proj-title", ":scope > *", 90, 90);
     tag(qsa(".mini-card > div > .proj-links"), 260, 0);
     tagIn(".facts", ":scope > div", 60, 100);
     tag(qsa(".diagram"), 120, 0);
+    tag(qsa(".diagram-label"), 200, 0);
     tagIn(".diagram .flow", ".node", 280, 140);
     tagIn(".diagram .flow", ".wire", 350, 140);
     tag(qsa(".sim"), 100, 0);
@@ -1056,17 +1194,89 @@ footer{margin-top:110px;border-top:1px solid var(--line);
     tagKids(".footer-in", 0, 100);
   }
 
+  /* headings: split into masked words that slide up one by one */
+  function maskHeading(el){
+    var nodes = Array.prototype.slice.call(el.childNodes);
+    var words = []; /* {parts:[node...], spaceBefore:bool} */
+    var pendingSpace = false;
+    nodes.forEach(function(node){
+      if (node.nodeType === 3){
+        node.textContent.split(/(\s+)/).forEach(function(part){
+          if (!part) return;
+          if (/^\s+$/.test(part)){ pendingSpace = true; return; }
+          words.push({parts:[document.createTextNode(part)], spaceBefore:pendingSpace});
+          pendingSpace = false;
+        });
+      } else if (node.nodeType === 1){
+        if (!pendingSpace && words.length){
+          words[words.length - 1].parts.push(node); /* e.g. trailing mint dot */
+        } else {
+          words.push({parts:[node], spaceBefore:pendingSpace});
+        }
+        pendingSpace = false;
+      }
+    });
+    if (!words.length) return;
+    el.textContent = "";
+    words.forEach(function(w, i){
+      if (w.spaceBefore && i > 0) el.appendChild(document.createTextNode(" "));
+      var mask = document.createElement("span");
+      mask.className = "w-mask";
+      var inner = document.createElement("span");
+      inner.className = "w-in";
+      inner.style.setProperty("--wd", (i * 95) + "ms");
+      w.parts.forEach(function(part){ inner.appendChild(part); });
+      mask.appendChild(inner);
+      el.appendChild(mask);
+    });
+    el.classList.add("rv-head");
+  }
+  if (!reduced){
+    qsa(".hero h1, .hero .role, h2, .proj-title h3").forEach(maskHeading);
+    /* buttons enter from alternating sides within their group */
+    qsa(".proj-links, .contact-ctas, .hero-ctas").forEach(function(group){
+      qsa(".btn", group).forEach(function(btn, i){
+        btn.classList.add(i % 2 ? "rv-from-r" : "rv-from-l");
+      });
+    });
+  }
+
+  /* proof numbers count up from 0 when they pop in */
+  function countUp(el){
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var node = null, m = null;
+    while (walker.nextNode()){
+      m = walker.currentNode.textContent.match(/^(\D*)(\d+)(\D*)$/);
+      if (m){ node = walker.currentNode; break; }
+    }
+    if (!node) return;
+    var prefix = m[1], target = parseInt(m[2], 10), suffix = m[3];
+    var dur = 1250, start = null;
+    node.textContent = prefix + "0" + suffix;
+    function frame(ts){
+      if (!start) start = ts;
+      var t = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - t, 4);
+      node.textContent = prefix + Math.round(target * eased) + suffix;
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    setTimeout(function(){ requestAnimationFrame(frame); }, 180);
+  }
+
   var revealEls = qsa(".reveal, .rv");
   function markShown(el){
+    if (el.classList.contains("shown")) return;
+    if (!reduced && el.classList.contains("proof-num")) countUp(el);
     el.classList.add("shown");
     function done(){ el.classList.add("rv-done"); }
     el.addEventListener("transitionend", function handler(e){
-      if (e.propertyName === "opacity" || e.propertyName === "transform"){
+      if (e.propertyName === "opacity" || e.propertyName === "transform" ||
+          e.propertyName === "clip-path"){
         el.removeEventListener("transitionend", handler);
         done();
       }
     });
-    setTimeout(done, 2000); /* in case transitionend never fires */
+    setTimeout(done, 2600); /* in case transitionend never fires */
   }
   if ("IntersectionObserver" in window && !reduced){
     var revealIO = new IntersectionObserver(function(entries){
@@ -1078,6 +1288,21 @@ footer{margin-top:110px;border-top:1px solid var(--line);
       });
     }, {threshold: 0, rootMargin: "0px 0px -6% 0px"});
     revealEls.forEach(function(el){ revealIO.observe(el); });
+    var sweepQueued = false;
+    function sweep(){
+      sweepQueued = false;
+      revealEls.forEach(function(el){
+        if (!el.classList.contains("shown") &&
+            el.getBoundingClientRect().top < window.innerHeight * 0.94){
+          markShown(el);
+          revealIO.unobserve(el);
+        }
+      });
+    }
+    window.addEventListener("scroll", function(){
+      if (!sweepQueued){ sweepQueued = true; requestAnimationFrame(sweep); }
+    }, {passive:true});
+    window.addEventListener("resize", sweep);
 
     /* diagram flow dots only animate while their project is in view */
     var flowIO = new IntersectionObserver(function(entries){
